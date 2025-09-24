@@ -1,4 +1,4 @@
-package com.example.movie.ui.model
+package com.example.movie.presentation.movies
 
 import com.example.movie.domain.modeles.Movie
 

@@ -1,4 +1,4 @@
-package com.example.movie.ui.viewModel
+package com.example.movie.presentation.cast
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.movie.domain.api.MoviesInteractor
 import com.example.movie.domain.modeles.MovieCast
-import com.example.movie.presentation.cast.MoviesCastRVItem
 import com.example.movie.ui.model.MoviesCastState
 import kotlinx.coroutines.launch
 

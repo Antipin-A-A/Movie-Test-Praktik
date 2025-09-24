@@ -1,4 +1,4 @@
-package com.example.movie.ui.viewModel
+package com.example.movie.presentation.movies
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.movie.domain.api.MoviesInteractor
 import com.example.movie.domain.modeles.Movie
-import com.example.movie.ui.model.MoviesState
 import com.example.movie.ui.model.SingleLiveEvent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,7 +32,7 @@ class MoviesSearchViewModel(
     private val mediatorStateLiveData = MediatorLiveData<MoviesState>().also { liveData ->
         liveData.addSource(stateLiveData) { movieState ->
             liveData.value = when (movieState) {
-                is MoviesState.Content -> MoviesState.Content(movieState.movies.sortedByDescending { it.inFavorite })
+                is MoviesState.Content -> MoviesState.Content(movieState.movies/*.sortedByDescending { it.inFavorite}*/)
                 is MoviesState.Empty -> movieState
                 is MoviesState.Error -> movieState
                 is MoviesState.Loading -> movieState
@@ -96,13 +95,15 @@ class MoviesSearchViewModel(
 
         when {
             errorMessage != null -> {
-                renderState(MoviesState.Error(
+                renderState(
+                    MoviesState.Error(
                         errorMessage = errorMessage, /*getApplication<Application>().getString(R.string.something_went_wrong)*/
                     ))
                 showToast.postValue(errorMessage)
             }
             movies.isEmpty() -> {
-                renderState(MoviesState.Empty(
+                renderState(
+                    MoviesState.Empty(
                         message = "No movies found.", /*getApplication<Application>().getString(R.string.nothing_found)*/
                     )
                 )

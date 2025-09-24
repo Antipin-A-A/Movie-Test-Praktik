@@ -1,4 +1,4 @@
-package com.example.movie.ui.viewModel
+package com.example.movie.presentation.viewModel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

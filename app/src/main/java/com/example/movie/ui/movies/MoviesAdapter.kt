@@ -12,7 +12,7 @@ class MoviesAdapter(private val clickListener: MovieClickListener) : RecyclerVie
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder = MovieViewHolder(
         parent,
         // 2
-       /* clickListener*/)
+        clickListener)
 
     override fun onBindViewHolder(holder: MovieViewHolder, position: Int) {
         holder.bind(movies[position])
@@ -22,9 +22,9 @@ class MoviesAdapter(private val clickListener: MovieClickListener) : RecyclerVie
 
     override fun getItemCount(): Int = movies.size
 
-   fun interface MovieClickListener {
+   interface MovieClickListener {
         fun onMovieClick(movie: Movie)
         //1
-       /* fun onFavoriteToggleClick(movie: Movie)*/
+        fun onFavoriteToggleClick(movie: Movie)
     }
 }

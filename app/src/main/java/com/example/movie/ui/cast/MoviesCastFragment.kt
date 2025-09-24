@@ -10,7 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.movie.databinding.FragmentMoviesCastBinding
 import com.example.movie.ui.model.MoviesCastState
-import com.example.movie.ui.viewModel.MoviesCastViewModel
+import com.example.movie.presentation.cast.MoviesCastViewModel
 import com.hannesdorfmann.adapterdelegates4.ListDelegationAdapter
 import movieCastHeaderDelegate
 import movieCastPersonDelegate

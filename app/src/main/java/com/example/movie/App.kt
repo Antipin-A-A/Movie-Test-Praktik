@@ -1,8 +1,8 @@
 package com.example.movie
 
 import android.app.Application
-import androidx.core.content.ContentProviderCompat.requireContext
-import com.example.movie.di.moviesActivity
+import com.example.movie.di.movieModule
+import com.example.movie.di.repositoryModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext.startKoin
 
@@ -13,7 +13,7 @@ class App : Application() {
 
         startKoin {
             androidContext(this@App)
-            modules(moviesActivity)
+            modules(movieModule, repositoryModule)
         }
     }
 

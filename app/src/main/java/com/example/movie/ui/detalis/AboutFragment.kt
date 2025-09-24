@@ -12,7 +12,7 @@ import com.example.movie.databinding.FragmentAboutBinding
 import com.example.movie.domain.modeles.MovieDetails
 import com.example.movie.ui.cast.MoviesCastFragment
 import com.example.movie.ui.model.AboutState
-import com.example.movie.ui.viewModel.AboutViewModel
+import com.example.movie.presentation.viewModel.AboutViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 

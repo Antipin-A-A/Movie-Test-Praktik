@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import com.example.movie.databinding.FragmentPosterBinding
-import com.example.movie.ui.viewModel.PosterViewModel
+import com.example.movie.presentation.viewModel.PosterViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 

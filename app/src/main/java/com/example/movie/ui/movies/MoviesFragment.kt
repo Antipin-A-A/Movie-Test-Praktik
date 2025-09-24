@@ -19,10 +19,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.movie.R
 import com.example.movie.databinding.FragmentMoviesBinding
 import com.example.movie.domain.modeles.Movie
-import com.example.movie.ui.cast.MoviesCastFragment
 import com.example.movie.ui.detalis.DetailsFragment
-import com.example.movie.ui.model.MoviesState
-import com.example.movie.ui.viewModel.MoviesSearchViewModel
+import com.example.movie.presentation.movies.MoviesState
+import com.example.movie.presentation.movies.MoviesSearchViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -34,15 +33,7 @@ class MoviesFragment : Fragment() {
         private const val CLICK_DEBOUNCE_DELAY = 1000L
     }
 
-    private val adapter =MoviesAdapter { movie ->
-        if (clickDebounce()) {
-            findNavController().navigate(
-                R.id.action_moviesFragment_to_detailsFragment,
-                DetailsFragment.createArgs(movieId = movie.id, posterUrl = movie.image)
-            )
-        }
-    }
-
+    //    private lateinit var adapter: MoviesAdapter
     private lateinit var queryInput: EditText
     private lateinit var placeholderMessage: TextView
     private lateinit var moviesList: RecyclerView
@@ -55,6 +46,26 @@ class MoviesFragment : Fragment() {
     private var _binding: FragmentMoviesBinding? = null
     private val binding get() = _binding!!
 
+    private val adapter = MoviesAdapter(
+        object : MoviesAdapter.MovieClickListener {
+            override fun onMovieClick(movie: Movie) {
+                if (clickDebounce()) {
+                    findNavController().navigate(
+                        R.id.action_moviesFragment_to_detailsFragment,
+                        DetailsFragment.createArgs(movieId = movie.id, posterUrl = movie.image),
+                    )
+                    Log.i("Log Click 1", "click = $isClickAllowed")
+//               isClickAllowed = true
+                }
+             }
+
+            override fun onFavoriteToggleClick(movie: Movie) {
+                // 1
+                viewModel.toggleFavorite(movie)
+            }
+        })
+
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -66,6 +77,8 @@ class MoviesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        Log.i("LogClick 1", "click = $isClickAllowed")
+
         setupObservers()
         setupRecyclerView()
         setupTextWatcher()
@@ -78,6 +91,7 @@ class MoviesFragment : Fragment() {
 
         viewModel.observeMediaState().observe(viewLifecycleOwner) {}
     }
+
     private fun setupRecyclerView() {
         placeholderMessage = binding.placeholderMessage
         queryInput = binding.queryInput
@@ -88,6 +102,7 @@ class MoviesFragment : Fragment() {
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         moviesList.adapter = adapter
     }
+
     private fun setupTextWatcher() {
         textWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -95,6 +110,7 @@ class MoviesFragment : Fragment() {
                 viewModel.searchDebounce(changedText = s?.toString() ?: "")
                 Log.i("log 1", "$textWatcher")
             }
+
             override fun afterTextChanged(s: Editable?) {}
         }
         queryInput.addTextChangedListener(textWatcher)
@@ -150,15 +166,28 @@ class MoviesFragment : Fragment() {
     }
 
     private fun clickDebounce(): Boolean {
+        val current = isClickAllowed
+        Log.i("log1 click", "current=$current")
         if (isClickAllowed) {
             isClickAllowed = false
-            Log.i("log 1", "clik=$isClickAllowed")
-            viewLifecycleOwner.lifecycleScope.launch {
+            lifecycleScope.launch {
                 delay(CLICK_DEBOUNCE_DELAY)
                 isClickAllowed = true
+                Log.i("log2 click", "current=$current")
             }
-            return true
+            Log.i("log3 click", "current=$current")
         }
-        return false
+        /*        if (isClickAllowed) {
+                    isClickAllowed = false
+                    Log.i("log1 click", "clik=$isClickAllowed")
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        delay(CLICK_DEBOUNCE_DELAY)
+                        isClickAllowed = true
+                        Log.i("log2 click", "clik=$isClickAllowed")
+                    }
+                    Log.i("log3 click", "clik=$isClickAllowed")
+                }*/
+        Log.i("log3 click", "clik=$current")
+        return current
     }
 }

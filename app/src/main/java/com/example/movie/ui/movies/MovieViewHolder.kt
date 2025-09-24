@@ -15,7 +15,7 @@ import com.example.movie.domain.modeles.Movie
 class MovieViewHolder(
     parent: ViewGroup,
     // 4
-   /* private val clickListener: MoviesAdapter.MovieClickListener*/
+    private val clickListener: MoviesAdapter.MovieClickListener
 ) :
     RecyclerView.ViewHolder(
         LayoutInflater.from(parent.context)
@@ -25,7 +25,7 @@ class MovieViewHolder(
     var title: TextView = itemView.findViewById(R.id.title)
     var description: TextView = itemView.findViewById(R.id.description)
     // 1
- /*   private var inFavoriteToggle: ImageView = itemView.findViewById(R.id.favorite)*/
+    private var inFavoriteToggle: ImageView = itemView.findViewById(R.id.favorite)
 
     fun bind(movie: Movie) {
         Glide.with(itemView)
@@ -35,18 +35,18 @@ class MovieViewHolder(
         title.text = movie.title
         description.text = movie.description
         // 2
-/*        inFavoriteToggle.setImageDrawable(getFavoriteToggleDrawable(movie.inFavorite))
+        inFavoriteToggle.setImageDrawable(getFavoriteToggleDrawable(movie.inFavorite))
 
         // 5
         itemView.setOnClickListener { clickListener.onMovieClick(movie) }
         // 6
-        inFavoriteToggle.setOnClickListener { clickListener.onFavoriteToggleClick(movie)}*/
+        inFavoriteToggle.setOnClickListener { clickListener.onFavoriteToggleClick(movie)}
     }
     // 3
     @SuppressLint("UseCompatLoadingForDrawables")
     private fun getFavoriteToggleDrawable(inFavorite: Boolean): Drawable? {
         return itemView.context.getDrawable(
-            if(inFavorite) R.drawable.active_favorite else R.drawable.inactive_favorite
+            if(inFavorite) R.drawable.haed_red else R.drawable.head_with
         )
     }
 }

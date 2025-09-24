@@ -4,16 +4,22 @@ import android.content.Context
 import android.util.Log
 import com.example.movie.R
 import com.example.movie.data.converters.MovieCastConverter
+import com.example.movie.data.converters.MovieDbConvertor
+import com.example.movie.data.db.AppDatabase
 import com.example.movie.data.dto.MovieCastRequest
 import com.example.movie.data.dto.MovieCastResponse
 import com.example.movie.data.dto.MovieDetailsRequest
 import com.example.movie.data.dto.MovieDetailsResponse
+import com.example.movie.data.dto.MovieDto
 import com.example.movie.data.dto.MoviesSearchRequest
 import com.example.movie.data.dto.MoviesSearchResponse
+import com.example.movie.data.dto.NamesSearchRequest
+import com.example.movie.data.dto.NamesSearchResponse
 import com.example.movie.domain.api.MoviesRepository
 import com.example.movie.domain.modeles.Movie
 import com.example.movie.domain.modeles.MovieCast
 import com.example.movie.domain.modeles.MovieDetails
+import com.example.movie.domain.modeles.Person
 import com.example.movie.ui.model.LocalStorage
 import com.example.movie.utilit.Resource
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +31,10 @@ class MoviesRepositoryImpl(
     // 1
     private val localStorage: LocalStorage,
     private val movieCastConverter: MovieCastConverter,
-    private val context: Context
+    private val context: Context,
+
+    private val appDatabase: AppDatabase,
+    private val movieDbConvertor: MovieDbConvertor
 
 ) : MoviesRepository {
 
@@ -40,8 +49,9 @@ class MoviesRepositoryImpl(
             200 -> {
                 Log.d("TRANSLATION_LOG2.2", "Status code: ${response.resultCode}")
                 //2
-                val stored = localStorage.getSavedFavorites()
+
                 with(response as MoviesSearchResponse) {
+                    val stored = localStorage.getSavedFavorites()
                     val data = results.map {
                         Movie(
                             it.id,
@@ -52,6 +62,7 @@ class MoviesRepositoryImpl(
                             inFavorite = stored.contains(it.id)
                         )
                     }
+                    saveMovie(results)
                     emit(Resource.Success(data))
                 }
             }
@@ -110,20 +121,28 @@ class MoviesRepositoryImpl(
 
     override fun getMovieCast(movieId: String): Flow<Resource<MovieCast>> = flow {
         val response = networkClient.doRequest(MovieCastRequest(movieId))
-         when (response.resultCode) {
+        when (response.resultCode) {
             -1 -> {
-               emit(Resource.Error("Проверьте подключение к интернету"))
+                emit(Resource.Error("Проверьте подключение к интернету"))
             }
 
             200 -> {
-              emit( Resource.Success(
-                    data = movieCastConverter.convert(response as MovieCastResponse)
-                ))
+                emit(
+                    Resource.Success(
+                        data = movieCastConverter.convert(response as MovieCastResponse)
+                    )
+                )
             }
 
             else -> {
-              emit(Resource.Error("Ошибка сервера"))
+                emit(Resource.Error("Ошибка сервера"))
             }
         }
+    }
+
+
+    private suspend fun saveMovie(movies: List<MovieDto>) {
+        val movieEntities = movies.map { movie -> movieDbConvertor.map(movie) }
+        appDatabase.movieDao().insertMovies(movieEntities)
     }
 }
